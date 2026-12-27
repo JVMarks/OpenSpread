@@ -49,6 +49,11 @@ export function userEvents(list: readonly UserEvent[]): AgendaEvent[] {
   return list.map((e, i): AgendaEvent => ({ id: `user-${i}-${Date.parse(e.at)}`, title: e.title, kind: 'user', at: Date.parse(e.at), impact: e.impact, source: 'config', origin: 'user', pairs: e.pairs ?? [] }));
 }
 
+/** Próximo evento de alto impacto depois de `now`, sem limite de dias. */
+export function nextHigh(events: readonly AgendaEvent[], now: number): AgendaEvent | undefined {
+  return events.filter((e) => e.impact === 'high' && e.at > now).sort((a, b) => a.at - b.at || a.id.localeCompare(b.id))[0];
+}
+
 /** Do último dia até `daysAhead` à frente, em ordem de hora. */
 export function upcoming(events: readonly AgendaEvent[], now: number, daysAhead = 14): AgendaEvent[] {
   return events.filter((e) => e.at >= now - 86_400_000 && e.at <= now + daysAhead * 86_400_000).sort((a, b) => a.at - b.at || a.id.localeCompare(b.id));

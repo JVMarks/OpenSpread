@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { feedUrl, validateConfig } from '../config';
 import { Agenda } from './agenda';
-import { newYorkTime, officialEvents, upcoming, userEvents } from './calendar';
+import { newYorkTime, nextHigh, officialEvents, upcoming, userEvents } from './calendar';
 import { cleanText, mergeItems, pairsFor, parseFeed, safeLink } from './rss';
 import type { CoreConfig, RadarItem } from '../types';
 import type { FetchLike } from '../wallets/http';
@@ -102,5 +102,17 @@ describe('config: eventos e radar', () => {
     expect(feedUrl('https://user:pw@news.example.com/')).toBeNull();
     expect(feedUrl('http://10.0.0.5/')).toBeNull();
     expect(feedUrl('https://feeds.example.com/x?y=1')).toBe('https://feeds.example.com/x?y=1');
+  });
+});
+
+describe('próximo de alto impacto', () => {
+  it('olha além dos 14 dias, ignora o que passou e o impacto menor', () => {
+    const now = Date.parse('2026-12-26T21:00:00Z');
+    const next = nextHigh(officialEvents(), now)!;
+    expect(next.at).toBeGreaterThan(now + 14 * 86_400_000);
+    expect(next.impact).toBe('high');
+    const mine = userEvents([{ title: 'pequeno', at: '2026-12-27T10:00:00Z', impact: 'low' }, { title: 'grande', at: '2026-12-28T10:00:00Z', impact: 'high' }]);
+    expect(nextHigh([...officialEvents(), ...mine], now)?.title).toBe('grande');
+    expect(nextHigh([], now)).toBeUndefined();
   });
 });

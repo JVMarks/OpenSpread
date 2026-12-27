@@ -4,7 +4,7 @@
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { getText, pause, type FetchLike } from '../wallets/http';
-import { officialEvents, upcoming, userEvents } from './calendar';
+import { officialEvents, nextHigh, upcoming, userEvents } from './calendar';
 import { mergeItems, pairsFor, parseFeed } from './rss';
 import type { AgendaState, CoreConfig, RadarItem } from '../types';
 
@@ -45,9 +45,12 @@ export class Agenda {
   state(config: CoreConfig, now = Date.now()): AgendaState {
     const feeds = config.radar?.feeds ?? [];
     for (const k of [...this.feeds.keys()]) if (!feeds.includes(k)) this.feeds.delete(k);
+    const all = [...officialEvents(), ...userEvents(config.events ?? [])];
+    const next = nextHigh(all, now);
     return {
       at: now,
-      events: upcoming([...officialEvents(), ...userEvents(config.events ?? [])], now),
+      events: upcoming(all, now),
+      ...(next ? { next } : {}),
       radar: this.items.filter((i) => feeds.some((f) => new URL(f).host === i.source)),
       feeds: feeds.map((url) => ({ url, ...(this.feeds.get(url) ?? { ok: true }) })),
     };

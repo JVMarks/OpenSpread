@@ -393,6 +393,8 @@ export interface AgendaState {
   at: number;
   /** Do último dia até 14 dias à frente. */
   events: AgendaEvent[];
+  /** Próximo evento de alto impacto, mesmo além dos 14 dias. Ausente em núcleos antigos ou sem nenhum à frente. */
+  next?: AgendaEvent;
   /** Manchetes dos últimos 7 dias, mais novas primeiro. */
   radar: RadarItem[];
   feeds: Array<{ url: string; ok: boolean; error?: string; lastAt?: number }>;
