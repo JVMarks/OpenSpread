@@ -100,13 +100,14 @@ export const TOOLS: readonly ToolDef[] = [
     return ok({ at: s.at, exchanges: s.exchanges, pairs: wanted ? s.pairs.filter((p) => p.pair === wanted) : s.pairs });
   }),
 
-  read('get_agenda', 'Datas oficiais (FOMC, CPI), eventos do usuário e manchetes dos feeds dele.', NO_ARGS, async (_args, core) => {
+  read('get_agenda', 'Datas oficiais (FOMC, CPI) dos próximos 14 dias, o próximo de alto impacto (next), eventos do usuário e manchetes dos feeds dele.', NO_ARGS, async (_args, core) => {
     const agenda = (await state(core)).agenda as AgendaState | undefined;
     if (!agenda) return ok({ events: [], radar: [], notice: UNTRUSTED_NOTICE });
     return ok({
       at: agenda.at,
       notice: UNTRUSTED_NOTICE,
       events: agenda.events,
+      next: agenda.next,
       radar: agenda.radar.map((r) => ({ at: r.at, source: r.source, pairs: r.pairs, untrusted: { title: r.title, url: r.url } })),
       feeds: agenda.feeds.map((f) => ({ ok: f.ok, lastAt: f.lastAt, url: f.url })),
     });
